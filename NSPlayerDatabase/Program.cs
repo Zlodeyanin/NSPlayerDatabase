@@ -54,7 +54,6 @@ namespace NSPlayerDatabase
             const string CommandDeletePlayer = "3";
             const string CommandExit = "4";
 
-
             bool isWork = true;
 
             while (isWork)
