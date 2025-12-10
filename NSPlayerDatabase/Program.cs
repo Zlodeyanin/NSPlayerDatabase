@@ -14,32 +14,34 @@ namespace NSPlayerDatabase
 
     class Player
     {
-        private static int _ids;
+        private static int s_ids;
         private string _name;
         private int _level;
-        private bool _ifBanned;
+        private bool _isBanned;
 
         public Player(string name, int level)
         {
-            Id = ++ _ids;
+            Id = ++s_ids;
             _name = name;
             _level = level;
-            _ifBanned = false;
+            _isBanned = false;
         }
 
         public int Id { get; private set; }
 
-        public void ChangeStatus()
+        public void Ban()
         {
-            if(_ifBanned == false)
-                _ifBanned = true;
-            else
-                _ifBanned = false;
+            _isBanned = true;
+        }
+
+        public void UnBan()
+        {
+            _isBanned = false;
         }
 
         public void ShowInfo()
         {
-            Console.WriteLine($"{Id}) Игрок: {_name}, Уровень: {_level}, Статус бана: {_ifBanned}");
+            Console.WriteLine($"{Id}) Игрок: {_name}, Уровень: {_level}, Статус бана: {_isBanned}");
         }
     }
 
@@ -51,8 +53,9 @@ namespace NSPlayerDatabase
         {
             const string CommandAddNewPlayer = "1";
             const string CommandBanPlayer = "2";
-            const string CommandDeletePlayer = "3";
-            const string CommandExit = "4";
+            const string CommandUnBanPlayer = "3";
+            const string CommandDeletePlayer = "4";
+            const string CommandExit = "5";
 
             bool isWork = true;
 
@@ -60,7 +63,8 @@ namespace NSPlayerDatabase
             {
                 ShowPlayers();
                 Console.WriteLine($"Нажмите {CommandAddNewPlayer} ,чтобы добавить нового игрока в базу данных.");
-                Console.WriteLine($"Нажмите {CommandBanPlayer} ,чтобы забанить/разбанить игрока.");
+                Console.WriteLine($"Нажмите {CommandBanPlayer} ,чтобы забанить игрока.");
+                Console.WriteLine($"Нажмите {CommandUnBanPlayer} ,чтобы разбанить игрока.");
                 Console.WriteLine($"Нажмите {CommandDeletePlayer} ,чтобы удалить игрока из базы данных.");
                 Console.WriteLine($"Нажмите {CommandExit} ,чтобы завершить работу.");
                 string userInput = Console.ReadLine();
@@ -73,6 +77,10 @@ namespace NSPlayerDatabase
 
                     case CommandBanPlayer:
                         BanPlayer();
+                        break;
+
+                    case CommandUnBanPlayer:
+                        UnBanPlayer();
                         break;
 
                     case CommandDeletePlayer:
@@ -126,37 +134,48 @@ namespace NSPlayerDatabase
         {
             Console.WriteLine("Введите ID игрока, которого хотите удалить из базы данных:");
             string userInput = Console.ReadLine();
+            Player player = TryGetPlayer(userInput);
 
-            if (int.TryParse(userInput, out int Id) && Id > 0)
+            if (player != null)
             {
-                if (_players.ContainsKey(Id))
-                {
-                    _players.Remove(Id);
-                    Console.WriteLine("Игрок успешно удалён из базы данных.");
-                }
-                else
-                {
-                    Console.WriteLine($"Игрока с ID: {Id} нет в базе данных. Попробуйте снова.");
-                }
-            }
-            else
-            {
-                Console.WriteLine("Некорректный ввод. Попробуйте снова.");
+                _players.Remove(player.Id);
+                Console.WriteLine("Игрок успешно удалён из базы данных.");
             }
         }
 
         private void BanPlayer()
         {
-            Console.WriteLine("Введите ID игрока, которого хотите забанить/разбанить из базы данных:");
+            Console.WriteLine("Введите ID игрока, которого хотите забанить из базы данных:");
             string userInput = Console.ReadLine();
+            Player player = TryGetPlayer(userInput);
 
+            if (player != null)
+            {
+                player.Ban();
+                Console.WriteLine("Игрок успешно забанен.");
+            }
+        }
+
+        private void UnBanPlayer()
+        {
+            Console.WriteLine("Введите ID игрока, которого хотите разбанить из базы данных:");
+            string userInput = Console.ReadLine();
+            Player player = TryGetPlayer(userInput);
+
+            if (player != null)
+            {
+                player.UnBan();
+                Console.WriteLine("Игрок успешно разбанен.");
+            }
+        }
+
+        private Player TryGetPlayer(string userInput)
+        {
             if (int.TryParse(userInput, out int Id) && Id > 0)
             {
                 if (_players.ContainsKey(Id))
                 {
-                    _players.TryGetValue(Id, out Player player);
-                    player.ChangeStatus();
-                    Console.WriteLine("Статус игрока успешно изменён.");
+                    return _players[Id];
                 }
                 else
                 {
@@ -167,6 +186,8 @@ namespace NSPlayerDatabase
             {
                 Console.WriteLine("Некорректный ввод. Попробуйте снова.");
             }
+
+            return null;
         }
     }
 }
